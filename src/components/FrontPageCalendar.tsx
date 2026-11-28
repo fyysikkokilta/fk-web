@@ -1,10 +1,11 @@
 import { TZDate } from '@date-fns/tz'
 import { addHours, format, isAfter, startOfDay } from 'date-fns'
 import { fi } from 'date-fns/locale'
-import { DynamicIcon, IconName } from 'lucide-react/dynamic'
+import type { IconName } from 'lucide-react/dynamic'
+import { DynamicIcon } from 'lucide-react/dynamic'
 
 import { getCalendarEvents } from '@/lib/getCalendarEvents'
-import { LandingPage } from '@/payload-types'
+import type { LandingPage } from '@/payload-types'
 
 interface FrontPageCalendarProps {
   page: LandingPage
@@ -13,10 +14,11 @@ interface FrontPageCalendarProps {
 export const FrontPageCalendar = async ({ page }: FrontPageCalendarProps) => {
   const calendars = page.calendar?.calendars || []
   const maxResults = page.calendar?.maxEvents || 8
-  // oxlint-disable-next-line react/purity -- server component, renders once per request
   const timeMin = startOfDay(new Date()).toISOString()
 
-  if (calendars.length === 0) return null
+  if (calendars.length === 0) {
+    return null
+  }
 
   const calendarEvents = await Promise.all(
     calendars.map(async (gCal) => {
@@ -46,7 +48,7 @@ export const FrontPageCalendar = async ({ page }: FrontPageCalendarProps) => {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
       {events.map((event) => {
-        const startDateString = event.start?.dateTime || event.start?.date
+        const startDateString = event.start?.dateTime || event.start?.date || ''
         const endDateString = event.end?.dateTime || event.end?.date
         const startDate = new TZDate(startDateString, 'Europe/Helsinki')
         const endDate = endDateString ? new TZDate(endDateString, 'Europe/Helsinki') : null
@@ -92,7 +94,12 @@ export const FrontPageCalendar = async ({ page }: FrontPageCalendarProps) => {
                 )}
                 {event.location && <div className="text-lg">{event.location.split(',')[0]}</div>}
               </div>
-              <div>{event.icon && <DynamicIcon name={event.icon as IconName} size={72} />}</div>
+              <div>
+                {event.icon && (
+                  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- icon names are stored as plain strings; IconPicker only offers lucide's icon names
+                  <DynamicIcon name={event.icon as IconName} size={72} />
+                )}
+              </div>
             </div>
           </div>
         )

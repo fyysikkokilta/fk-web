@@ -1,5 +1,5 @@
-import { Metadata } from 'next'
-import { locale } from 'next/root-params'
+import type { Metadata } from 'next'
+import { getRootLocale } from '@/utils/getRootLocale'
 import { getTranslations } from 'next-intl/server'
 
 import { BoardMemberSidebar } from '@/components/BoardMemberSidebar'
@@ -25,7 +25,7 @@ export async function generateMetadata({
   params
 }: PageProps<'/[locale]/[...slug]'>): Promise<Metadata> {
   const { slug } = await params
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
   const { page, canonicalPath } = await getPage(slug.join('/'), curLocale)
   const mainNavigation = await getMainNavigation(curLocale)
   const siteName = mainNavigation.title
@@ -67,7 +67,7 @@ export async function generateMetadata({
       description: page?.meta?.description || '',
       images: images || [],
       url: `${env.NEXT_PUBLIC_SERVER_URL}/${curLocale}/${pathForUrl}`,
-      siteName: siteName,
+      siteName,
       locale: curLocale,
       type: 'website'
     },
@@ -86,7 +86,7 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps<'/[locale]/[...slug]'>) {
   const { slug } = await params
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
   const slugPath = slug?.join('/') ?? ''
 
   const isDraft = await isDraftMode()

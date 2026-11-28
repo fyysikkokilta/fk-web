@@ -1,5 +1,5 @@
-import { SerializedRelationshipNode } from '@payloadcms/richtext-lexical'
-import { JSXConverter } from '@payloadcms/richtext-lexical/react'
+import type { SerializedRelationshipNode } from '@payloadcms/richtext-lexical'
+import type { JSXConverter } from '@payloadcms/richtext-lexical/react'
 
 import { BlockLink } from '../BlockLink'
 

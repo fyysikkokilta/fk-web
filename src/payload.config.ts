@@ -4,9 +4,9 @@ import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
+import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
 import {
   BlocksFeature,
-  DefaultNodeTypes,
   EXPERIMENTAL_TableFeature,
   FixedToolbarFeature,
   HeadingFeature,
@@ -16,18 +16,17 @@ import {
   TextStateFeature,
   UploadFeature
 } from '@payloadcms/richtext-lexical'
-import { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import {
-  convertLexicalToPlaintext,
-  PlaintextConverters
-} from '@payloadcms/richtext-lexical/plaintext'
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type { PlaintextConverters } from '@payloadcms/richtext-lexical/plaintext'
+import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { Locale } from 'next-intl'
-import { dirname, resolve } from 'path'
-import { buildConfig, GroupField, PayloadRequest } from 'payload'
+import { hasLocale } from 'next-intl'
+import { resolve } from 'node:path'
+import type { PayloadRequest } from 'payload'
+import { buildConfig } from 'payload'
 import { OAuth2Plugin } from 'payload-oauth2'
 import sharp from 'sharp'
-import { fileURLToPath } from 'url'
+import { z } from 'zod'
 
 import { admin } from './access/admin'
 import { signedIn } from './access/signed-in'
@@ -70,23 +69,29 @@ import schedulePublishHandler from './handlers/schedulePublishHandler'
 import sendNewsletterHandler from './handlers/sendNewsletterHandler'
 import { revalidateCollection } from './hooks/revalidateCollection'
 import { revalidateDeletedCollection } from './hooks/revalidateDeletedCollection'
+import { routing } from './i18n/routing'
 import { getMainNavigation } from './lib/getMainNavigation'
 import { migrations } from './migrations'
 import { enableCloudStorage } from './utils/enableCloudStorage'
 import { enableOAuth } from './utils/enableOAuth'
+import { prop } from './utils/prop'
 import { textState } from './utils/textState'
 
-const filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(filename)
+const __dirname = import.meta.dirname
 
 const isCI = process.env.IS_CI === 'true'
+
+const oauthUserSchema = z.object({ email: z.string(), sub: z.string() })
+
+const isEditorState = (value: unknown): value is SerializedEditorState =>
+  typeof prop(value, 'root') === 'object'
 
 const converters: PlaintextConverters<DefaultNodeTypes> = {
   link: ({ node }) => {
     return node.children
       .map((child) => {
-        if (child.type === 'text' && 'text' in child) {
-          return child.text as string
+        if (child.type === 'text' && 'text' in child && typeof child.text === 'string') {
+          return child.text
         }
         return ''
       })
@@ -126,24 +131,16 @@ export default buildConfig({
     livePreview: {
       url: ({ collectionConfig, data, globalConfig, locale, req }) => {
         const baseUrl = env.NEXT_PUBLIC_SERVER_URL
-        if (collectionConfig) {
-          switch (collectionConfig.slug) {
-            case Pages.slug:
-              if (!data || !data.path) {
-                return null
-              }
-              return `${baseUrl}/api/draft?slug=/${locale.code}/${data.path}`
-            case Newsletters.slug:
-              if (!data || !data.id) {
-                return null
-              }
-              return `${baseUrl}/api/draft?slug=/newsletters/${locale.code}/${data.id}`
-          }
-        } else if (globalConfig) {
-          switch (globalConfig.slug) {
-            case LandingPage.slug:
-              return `${baseUrl}/api/draft?slug=/${locale.code}`
-          }
+        if (collectionConfig?.slug === Pages.slug) {
+          return data?.path ? `${baseUrl}/api/draft?slug=/${locale.code}/${data.path}` : null
+        }
+        if (collectionConfig?.slug === Newsletters.slug) {
+          return data?.id
+            ? `${baseUrl}/api/draft?slug=/newsletters/${locale.code}/${data.id}`
+            : null
+        }
+        if (!collectionConfig && globalConfig?.slug === LandingPage.slug) {
+          return `${baseUrl}/api/draft?slug=/${locale.code}`
         }
         req.payload.logger.error('No live preview case found for collection or global')
         return null
@@ -437,11 +434,10 @@ export default buildConfig({
                 }
               }
             }
-            if ('name' in field && field.name === 'to') {
-              const groupField = field as GroupField
+            if ('name' in field && field.name === 'to' && field.type === 'group') {
               return {
                 ...field,
-                fields: groupField.fields.map((childField) => {
+                fields: field.fields.map((childField) => {
                   if ('name' in childField && childField.name === 'type') {
                     return {
                       ...childField,
@@ -470,17 +466,18 @@ export default buildConfig({
       globals: [LandingPage.slug],
       uploadsCollection: 'media',
       generateTitle: async ({ doc, locale }) => {
-        const mainNavigation = await getMainNavigation(locale as Locale)
+        const mainNavigation = await getMainNavigation(
+          hasLocale(routing.locales, locale) ? locale : routing.defaultLocale
+        )
         const siteName = mainNavigation.title
-        if ('title' in doc) {
-          const title = doc.title as string
-          return `${title} - ${siteName}`
-        } else {
-          return siteName
-        }
+        const title = prop(doc, 'title')
+        return typeof title === 'string' ? `${title} - ${siteName}` : siteName
       },
       generateDescription: ({ doc }) => {
-        const data = doc.content as unknown as SerializedEditorState
+        const data = prop(doc, 'content')
+        if (!isEditorState(data)) {
+          return ''
+        }
         const plainText = convertLexicalToPlaintext({ converters, data })
         const parts = plainText.split('\n')
         let description = parts[0]
@@ -496,20 +493,15 @@ export default buildConfig({
         return description
       },
       generateImage: ({ doc }) => {
-        if (doc?.bannerImage) {
-          return doc.bannerImage.id || doc.bannerImage
-        } else if (doc?.bannerImages?.length > 0) {
-          return doc.bannerImages[0].id || doc.bannerImages[0]
-        } else {
-          return ''
-        }
+        const image = prop(doc, 'bannerImage') || prop(prop(doc, 'bannerImages'), '0')
+        const id = prop(image, 'id') || image
+        return typeof id === 'number' || typeof id === 'string' ? id : ''
       },
       generateURL: ({ doc, locale }) => {
-        if ('path' in doc) {
-          return `${env.NEXT_PUBLIC_SERVER_URL}/${locale}/${doc.path}`
-        } else {
-          return `${env.NEXT_PUBLIC_SERVER_URL}/${locale}`
-        }
+        const path = prop(doc, 'path')
+        return typeof path === 'string'
+          ? `${env.NEXT_PUBLIC_SERVER_URL}/${locale}/${path}`
+          : `${env.NEXT_PUBLIC_SERVER_URL}/${locale}`
       },
       tabbedUI: true
     }),
@@ -538,8 +530,7 @@ export default buildConfig({
         const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
           headers: { Authorization: `Bearer ${accessToken}` }
         })
-        const user = await response.json()
-        return { email: user.email, sub: user.sub }
+        return oauthUserSchema.parse(await response.json())
       },
       successRedirect: (_req: PayloadRequest, _accessToken?: string) => {
         return '/admin'

@@ -3,9 +3,11 @@
 import { TZDate } from '@date-fns/tz'
 import { format, getDay, parse, startOfWeek } from 'date-fns'
 import { enUS, fi } from 'date-fns/locale'
-import { Locale, useTranslations } from 'next-intl'
+import type { Locale } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
-import { Calendar, dateFnsLocalizer, Event, EventProps, View, Views } from 'react-big-calendar'
+import type { Event, EventProps, View } from 'react-big-calendar'
+import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar'
 
 import { Link } from '@/i18n/navigation'
 import type { getCalendarEvents } from '@/lib/getCalendarEvents'
@@ -21,12 +23,12 @@ interface BigCalendarEvent extends Event {
 }
 
 interface CalendarClientProps {
-  events: CalendarEvent[]
+  events: Array<CalendarEvent>
   locale: Locale
 }
 
 const locales = {
-  fi: fi,
+  fi,
   en: undefined
 }
 
@@ -76,24 +78,24 @@ export const CalendarClient = ({ events, locale }: CalendarClientProps) => {
   const [view, setView] = useState<View>(Views.MONTH)
   const [date, setDate] = useState(() => new Date())
 
-  const calendarEvents: BigCalendarEvent[] = useMemo(() => {
+  const calendarEvents: Array<BigCalendarEvent> = useMemo(() => {
     return events.map((event) => {
       const start = new TZDate(event.start?.dateTime || event.start?.date || '', 'Europe/Helsinki')
       const end = new TZDate(event.end?.dateTime || event.end?.date || '', 'Europe/Helsinki')
       const isAllDay = !event.start?.dateTime
 
-      let eventEnd = isNaN(end.getTime()) ? start : end
+      let eventEnd = Number.isNaN(end.getTime()) ? start : end
 
       // For all-day events, Google Calendar API returns exclusive end date (day after event ends)
       // We need to subtract one day to get the actual end date for react-big-calendar
-      if (isAllDay && !isNaN(end.getTime())) {
+      if (isAllDay && !Number.isNaN(end.getTime())) {
         eventEnd = new TZDate(end.getTime() - 24 * 60 * 60 * 1000, 'Europe/Helsinki')
       }
 
       return {
         id: event.id,
         title: event.summary || '',
-        start: start,
+        start,
         end: eventEnd,
         allDay: isAllDay,
         resource: event

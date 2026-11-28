@@ -3,7 +3,7 @@ import { after } from 'next/server'
 import type { CollectionAfterDeleteHook, CollectionSlug, TypeWithID } from 'payload'
 
 import { routing } from '@/i18n/routing'
-import { Page } from '@/payload-types'
+import { prop } from '@/utils/prop'
 
 // To revalidate only a specific page, the exact path needs to be provided.
 // The path shouldn't contain the route groups or any dynamic segments.
@@ -27,8 +27,7 @@ export const revalidateDeletedCollection = <T extends TypeWithID>(
     const isPage = collectionSlug === 'pages'
 
     if (isPage) {
-      const page = doc as unknown as Page
-      const paths = routing.locales.map((locale) => `/${locale}/${page.path}`)
+      const paths = routing.locales.map((locale) => `/${locale}/${String(prop(doc, 'path'))}`)
 
       payload.logger.info(`[Page deleted] Revalidating deleted page at paths: ${paths.join(', ')}`)
 
@@ -57,18 +56,6 @@ export const revalidateDeletedCollection = <T extends TypeWithID>(
 
         if (collectionSlug === 'redirects') {
           revalidateTag('redirects', 'max')
-        }
-      })
-    }
-
-    const collectionSpecificRevalidation: CollectionSlug[] = []
-
-    if (collectionSpecificRevalidation.includes(collectionSlug)) {
-      payload.logger.info(`[Collection deleted] Revalidating ${collectionSlug}`)
-
-      after(async () => {
-        // Collection specific revalidation.
-        switch (collectionSlug) {
         }
       })
     }

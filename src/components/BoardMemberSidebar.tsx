@@ -2,7 +2,7 @@ import { BoardMember } from '@/components/BoardMember'
 import type { BoardMember as BoardMemberType } from '@/payload-types'
 
 interface BoardMemberSidebarProps {
-  boardMembers?: (number | BoardMemberType)[] | null
+  boardMembers?: Array<number | BoardMemberType> | null
 }
 
 export const BoardMemberSidebar = ({ boardMembers }: BoardMemberSidebarProps) => (

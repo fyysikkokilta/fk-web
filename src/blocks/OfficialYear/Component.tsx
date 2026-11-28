@@ -3,11 +3,11 @@ import { getTranslations } from 'next-intl/server'
 
 import type {
   Division as DivisionType,
-  Media,
   Official as OfficialType,
   OfficialRole as OfficialRoleType,
   OfficialYearBlock as OfficialYearBlockType
 } from '@/payload-types'
+import { populated } from '@/utils/populated'
 
 interface OfficialYearProps {
   block: OfficialYearBlockType
@@ -15,49 +15,59 @@ interface OfficialYearProps {
 
 interface OfficialWithRoles {
   official: OfficialType
-  roles: OfficialRoleType[]
+  roles: Array<OfficialRoleType>
+}
+
+const getOfficialsWithRoles = (division: DivisionType) => {
+  const officialsMap = new Map<number, OfficialWithRoles>()
+
+  // Process each role and its officials
+  division.officialRoles?.forEach((role) => {
+    if (typeof role !== 'object') {
+      return
+    }
+    if (!role?.officials) {
+      return
+    }
+
+    role.officials.forEach((official) => {
+      if (typeof official !== 'object') {
+        return
+      }
+      if (!official?.id) {
+        return
+      }
+
+      if (officialsMap.has(official.id)) {
+        const existingEntry = officialsMap.get(official.id)
+        if (existingEntry) {
+          existingEntry.roles.push(role)
+        }
+      } else {
+        officialsMap.set(official.id, {
+          official,
+          roles: [role]
+        })
+      }
+    })
+  })
+
+  // Sort officials by their first role's name
+  return Array.from(officialsMap.values())
 }
 
 export const OfficialYear = async ({ block }: OfficialYearProps) => {
   const t = await getTranslations()
 
-  const getOfficialsWithRoles = (division: DivisionType) => {
-    const officialsMap = new Map<number, OfficialWithRoles>()
-
-    // Process each role and its officials
-    division.officialRoles?.forEach((role) => {
-      if (typeof role !== 'object') return
-      if (!role?.officials) return
-
-      role.officials.forEach((official) => {
-        if (typeof official !== 'object') return
-        if (!official?.id) return
-
-        if (officialsMap.has(official.id)) {
-          const existingEntry = officialsMap.get(official.id)
-          if (existingEntry) {
-            existingEntry.roles.push(role)
-          }
-        } else {
-          officialsMap.set(official.id, {
-            official,
-            roles: [role]
-          })
-        }
-      })
-    })
-
-    // Sort officials by their first role's name
-    return Array.from(officialsMap.values())
-  }
-
   if (!block.divisions) {
     return null
   }
 
-  const officialCellsToShow = block.divisions
-    ?.map(({ division, backgroundColor, textColor }) => {
-      if (typeof division !== 'object') return []
+  const officialCellsToShow = block.divisions?.flatMap(
+    ({ division, backgroundColor, textColor }) => {
+      if (typeof division !== 'object') {
+        return []
+      }
       return [
         {
           backgroundColor,
@@ -70,8 +80,8 @@ export const OfficialYear = async ({ block }: OfficialYearProps) => {
           textColor
         }))
       ]
-    })
-    .flat()
+    }
+  )
 
   return (
     <div className="prose-h2:no-underline prose-img:my-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -92,9 +102,9 @@ export const OfficialYear = async ({ block }: OfficialYearProps) => {
               <div className="relative m-5 aspect-4/5">
                 {official.photo ? (
                   <Image
-                    src={(official.photo as Media)?.url || ''}
+                    src={populated(official.photo)?.url || ''}
                     alt={official.name || ''}
-                    blurDataURL={(official.photo as Media).blurDataUrl}
+                    blurDataURL={populated(official.photo)?.blurDataUrl}
                     placeholder="blur"
                     fill
                     unoptimized
@@ -103,9 +113,9 @@ export const OfficialYear = async ({ block }: OfficialYearProps) => {
                   />
                 ) : block.defaultImage ? (
                   <Image
-                    src={(block.defaultImage as Media).url || ''}
-                    alt={(block.defaultImage as Media).alt || t('common.defaultImage')}
-                    blurDataURL={(block.defaultImage as Media).blurDataUrl}
+                    src={populated(block.defaultImage)?.url || ''}
+                    alt={populated(block.defaultImage)?.alt || t('common.defaultImage')}
+                    blurDataURL={populated(block.defaultImage)?.blurDataUrl}
                     placeholder="blur"
                     fill
                     unoptimized

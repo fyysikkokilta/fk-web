@@ -23,6 +23,7 @@ export const ColorField = (
       hasMany: true,
       maxRows: base.maxRows,
       minRows: base.minRows,
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Omit collapses TextField's hasMany union, so validate cannot be narrowed
       validate: base.validate as TextFieldManyValidation
     }
   }
@@ -31,6 +32,7 @@ export const ColorField = (
     hasMany: false,
     maxRows: undefined,
     minRows: undefined,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Omit collapses TextField's hasMany union, so validate cannot be narrowed
     validate: base.validate as TextFieldValidation
   }
 }

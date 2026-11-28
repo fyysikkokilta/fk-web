@@ -35,7 +35,9 @@ export const PayloadRedirects = async ({ disableNotFound, url, locale }: Payload
     }
   }
 
-  if (disableNotFound) return null
+  if (disableNotFound) {
+    return null
+  }
 
-  notFound()
+  return notFound()
 }

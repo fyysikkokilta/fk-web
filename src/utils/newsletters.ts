@@ -1,8 +1,9 @@
 import { isSameWeek, parse, parseISO } from 'date-fns'
-import { Locale } from 'next-intl'
+import type { Locale } from 'next-intl'
 
 import { env } from '@/env'
-import type { NewsItemType, Newsletter, NewsletterSettings, Page } from '@/payload-types'
+import type { NewsItemType, Newsletter, NewsletterSettings } from '@/payload-types'
+import { populated } from '@/utils/populated'
 
 export type NewsTypeGroup = {
   type: NewsItemType['label']
@@ -19,7 +20,9 @@ export const groupNewsByType = (newsItems: Newsletter['newsItems']) => {
   const groups = {} as Record<NewsItemType['value'], NewsTypeGroup>
 
   newsItems.forEach((item) => {
-    if (!item || typeof item !== 'object' || !item.type || typeof item.type !== 'object') return
+    if (!item || typeof item !== 'object' || !item.type || typeof item.type !== 'object') {
+      return
+    }
 
     if (!groups[item.type.value]) {
       groups[item.type.value] = {
@@ -42,7 +45,9 @@ export const groupNewsByDate = (
   const followingWeeks: typeof newsItems = []
 
   newsItems.forEach((item) => {
-    if (!item || typeof item !== 'object' || !item.date) return
+    if (!item || typeof item !== 'object' || !item.date) {
+      return
+    }
     const date = parseISO(item.date)
     if (isSameWeek(date, weeklyDate, { weekStartsOn: 1 })) {
       thisWeek.push(item)
@@ -167,7 +172,7 @@ export async function sendNewsletterToTelegram(
   const { newsletterNumber, newsItems } = newsletter
   const { titlePrefix, telegramChannelId, telegramBotToken, weeklyPage } = newsletterSettings
 
-  const baseUrl = `${env.NEXT_PUBLIC_SERVER_URL}/${locale}/${(weeklyPage as Page).path}`
+  const baseUrl = `${env.NEXT_PUBLIC_SERVER_URL}/${locale}/${populated(weeklyPage)?.path}`
 
   const sanitizedChannelId = `@${telegramChannelId.replace('@', '')}`
 

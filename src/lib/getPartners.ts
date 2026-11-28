@@ -1,12 +1,13 @@
-import { Locale } from 'next-intl'
-import { getPayload, PayloadRequest } from 'payload'
+import type { Locale } from 'next-intl'
+import type { PayloadRequest } from 'payload'
+import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import config from '@/payload.config'
 
 export const getPartners = cache(async function getPartners(locale: Locale, req?: PayloadRequest) {
   const payload = await getPayload({
-    config: config
+    config
   })
 
   try {

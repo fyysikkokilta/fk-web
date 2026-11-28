@@ -1,8 +1,8 @@
-import { SerializedTextNode } from '@payloadcms/richtext-lexical'
-import { JSXConverter } from '@payloadcms/richtext-lexical/react'
+import type { SerializedTextNode } from '@payloadcms/richtext-lexical'
+import type { JSXConverter } from '@payloadcms/richtext-lexical/react'
 import React from 'react'
 
-import { ColorStateKeys, textState } from '@/utils/textState'
+import { textState } from '@/utils/textState'
 
 const IS_BOLD = 1
 const IS_ITALIC = 2
@@ -17,23 +17,38 @@ export const renderCustomText: JSXConverter<SerializedTextNode> = ({ node }) => 
 
   if (node.$) {
     Object.entries(textState).forEach(([stateKey, stateValues]) => {
-      const stateValue = node.$ && (node.$[stateKey] as ColorStateKeys)
+      const stateValue: unknown = node.$?.[stateKey]
 
-      if (stateValue && stateValues[stateValue]) {
+      if (typeof stateValue === 'string' && stateValues[stateValue]) {
         Object.assign(styles, stateValues[stateValue].css)
       }
     })
   }
 
   let text: React.ReactNode = node.text
-  if (node.format & IS_BOLD) text = <strong>{text}</strong>
-  if (node.format & IS_ITALIC) text = <em>{text}</em>
-  if (node.format & IS_UNDERLINE) text = <span style={{ textDecoration: 'underline' }}>{text}</span>
-  if (node.format & IS_STRIKETHROUGH)
+  if (node.format & IS_BOLD) {
+    text = <strong>{text}</strong>
+  }
+  if (node.format & IS_ITALIC) {
+    text = <em>{text}</em>
+  }
+  if (node.format & IS_UNDERLINE) {
+    text = <span style={{ textDecoration: 'underline' }}>{text}</span>
+  }
+  if (node.format & IS_STRIKETHROUGH) {
     text = <span style={{ textDecoration: 'line-through' }}>{text}</span>
-  if (node.format & IS_SUBSCRIPT) text = <sub>{text}</sub>
-  if (node.format & IS_SUPERSCRIPT) text = <sup>{text}</sup>
-  if (node.format & IS_CODE) text = <code>{text}</code>
-  if (node['$']) text = <span style={styles}>{text}</span>
+  }
+  if (node.format & IS_SUBSCRIPT) {
+    text = <sub>{text}</sub>
+  }
+  if (node.format & IS_SUPERSCRIPT) {
+    text = <sup>{text}</sup>
+  }
+  if (node.format & IS_CODE) {
+    text = <code>{text}</code>
+  }
+  if (node['$']) {
+    text = <span style={styles}>{text}</span>
+  }
   return text
 }

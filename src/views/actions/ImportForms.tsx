@@ -14,7 +14,7 @@ export const ImportForms = () => {
     const formData = new FormData(e.currentTarget)
 
     const officialsFile = formData.get('officials')
-    if (!(officialsFile instanceof File)) {
+    if (!officialsFile || typeof officialsFile === 'string') {
       alert('Invalid file')
       return
     }
@@ -41,14 +41,15 @@ export const ImportForms = () => {
 
     const formData = new FormData(e.currentTarget)
 
-    const year: number = parseInt(formData.get('year') as string)
+    const yearValue = formData.get('year')
+    const year = typeof yearValue === 'string' ? Number.parseInt(yearValue, 10) : Number.NaN
     if (Number.isNaN(year)) {
       alert('Invalid year')
       return
     }
 
     const groupsFile = formData.get('groups')
-    if (!(groupsFile instanceof File)) {
+    if (!groupsFile || typeof groupsFile === 'string') {
       alert('Invalid file')
       return
     }

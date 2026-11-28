@@ -23,7 +23,7 @@ import { EmailRichText } from './EmailRichText'
 
 interface CareerNewsEmailProps {
   newsletterNumber: string
-  newsletters: { titlePrefix: string; newsletter: Newsletter; locale: Locale }[]
+  newsletters: Array<{ titlePrefix: string; newsletter: Newsletter; locale: Locale }>
   footer: NewsletterSettings['career']['footer']
   locale: Locale
 }
@@ -124,7 +124,9 @@ const CareerNewsEmail = ({
 
                       <ul>
                         {group.items.map((item) => {
-                          if (!item || typeof item !== 'object') return null
+                          if (!item || typeof item !== 'object') {
+                            return null
+                          }
 
                           return (
                             <li key={`${item.id}-${newsletterLocale}`}>
@@ -148,11 +150,15 @@ const CareerNewsEmail = ({
                   {Object.values(newsGroups)
                     .flatMap((group) => group.items)
                     .toSorted((a, b) => {
-                      if (typeof a !== 'object' || typeof b !== 'object') return 0
+                      if (typeof a !== 'object' || typeof b !== 'object') {
+                        return 0
+                      }
                       return new Date(b?.date).getTime() - new Date(a?.date).getTime()
                     })
                     .map((newsItem) => {
-                      if (!newsItem || typeof newsItem !== 'object') return null
+                      if (!newsItem || typeof newsItem !== 'object') {
+                        return null
+                      }
 
                       return (
                         <Container key={`${newsItem.id}-${newsletterLocale}`} className="mb-8">

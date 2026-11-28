@@ -1,5 +1,5 @@
-import { SerializedHeadingNode } from '@payloadcms/richtext-lexical'
-import { JSXConverter } from '@payloadcms/richtext-lexical/react'
+import type { SerializedHeadingNode } from '@payloadcms/richtext-lexical'
+import type { JSXConverter } from '@payloadcms/richtext-lexical/react'
 
 import { extractTextFromHeadingChildren } from '@/utils/extractTextFromHeadingChildren'
 import { slugify } from '@/utils/slugify'

@@ -1,4 +1,4 @@
-import { TextField, TextFieldManyValidation, TextFieldValidation } from 'payload'
+import type { TextField, TextFieldManyValidation, TextFieldValidation } from 'payload'
 
 export const IconField = (
   base: Omit<TextField, 'name' | 'type'> & { name?: string } = {}
@@ -15,7 +15,7 @@ export const IconField = (
         Field: '@/components/IconPicker'
       }
     },
-    validate: (value: string | string[] | undefined | null) => {
+    validate: (value: string | Array<string> | undefined | null) => {
       if (!value) {
         return 'Please select an icon'
       }
@@ -30,6 +30,7 @@ export const IconField = (
       hasMany: true,
       maxRows: base.maxRows,
       minRows: base.minRows,
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Omit collapses TextField's hasMany union, so validate cannot be narrowed
       validate: base.validate as TextFieldManyValidation
     }
   }
@@ -38,6 +39,7 @@ export const IconField = (
     hasMany: false,
     maxRows: undefined,
     minRows: undefined,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Omit collapses TextField's hasMany union, so validate cannot be narrowed
     validate: base.validate as TextFieldValidation
   }
 }

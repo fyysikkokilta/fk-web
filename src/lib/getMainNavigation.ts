@@ -1,9 +1,10 @@
 import configPromise from '@payload-config'
-import { Locale } from 'next-intl'
-import { getPayload, PayloadRequest } from 'payload'
+import type { Locale } from 'next-intl'
+import type { PayloadRequest } from 'payload'
+import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { MainNavigation } from '@/payload-types'
+import type { MainNavigation } from '@/payload-types'
 
 export const getMainNavigation = cache(async function getMainNavigation(
   locale: Locale,
@@ -27,6 +28,7 @@ export const getMainNavigation = cache(async function getMainNavigation(
     payload.logger.error(
       `Error fetching main navigation: ${error instanceof Error ? error.message : 'Unknown error'}`
     )
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- callers fall back to empty navigation when the fetch fails
     return {} as MainNavigation
   }
 })

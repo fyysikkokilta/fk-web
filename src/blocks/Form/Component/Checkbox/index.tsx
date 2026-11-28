@@ -29,7 +29,7 @@ export const Checkbox: React.FC<CheckboxField> = ({
             defaultChecked={defaultValue ?? undefined}
             required={required ?? undefined}
             className="focus-visible:ring-fk-yellow data-checked:bg-fk-yellow data-checked:border-fk-yellow data-checked:text-fk-black data-checked:hover:bg-fk-yellow-dark data-unchecked:bg-fk-white data-unchecked:border-fk-gray-lightest data-unchecked:hover:border-fk-yellow data-unchecked:text-fk-yellow h-7 w-7 rounded-lg border-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
-            aria-label={`${label || 'checkbox'}`}
+            aria-label={label || 'checkbox'}
           >
             <BaseCheckbox.Indicator>
               <Check size={20} />

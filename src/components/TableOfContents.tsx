@@ -1,14 +1,16 @@
 'use client'
 
+import type { SerializedBlockNode, SerializedHeadingNode } from '@payloadcms/richtext-lexical'
 import type {
   SerializedEditorState,
   SerializedLexicalNode
 } from '@payloadcms/richtext-lexical/lexical'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Locale, useLocale, useTranslations } from 'next-intl'
+import type { Locale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
-import {
+import type {
   CardBlock,
   CollapsibleBlock,
   FormBlock,
@@ -31,6 +33,21 @@ interface TableOfContentsProps {
   richText: SerializedEditorState
 }
 
+type TocBlock =
+  | CardBlock
+  | CollapsibleBlock
+  | FormBlock
+  | FuksiYearBlock
+  | NewsletterBlock
+  | TwoColumnsBlock
+
+// Payload types rich text as generic lexical nodes; these narrow by the node's `type` discriminator.
+// Blocks other than TocBlock fall through to the switch's default case.
+const isHeadingNode = (node: SerializedLexicalNode): node is SerializedHeadingNode =>
+  node.type === 'heading'
+const isBlockNode = (node: SerializedLexicalNode): node is SerializedBlockNode<TocBlock> =>
+  node.type === 'block'
+
 // Utility function to create a heading object
 const createHeading = (text: string, level: number): Heading => ({
   id: slugify(text),
@@ -40,23 +57,15 @@ const createHeading = (text: string, level: number): Heading => ({
 
 // Utility function to extract headings from RichText data
 const extractHeadingsFromRichText = (data: SerializedEditorState, locale: Locale) => {
-  const headings: Heading[] = []
+  const headings: Array<Heading> = []
 
-  const traverseNodes = (nodes: SerializedLexicalNode[]) => {
+  const traverseNodes = (nodes: Array<SerializedLexicalNode>) => {
     for (const node of nodes) {
-      if (node.type === 'heading') {
-        const typedNode = node as unknown as {
-          tag: string
-          type: string
-          children: SerializedLexicalNode[]
-        }
-        const level = parseInt(typedNode.tag.slice(1))
+      if (isHeadingNode(node)) {
+        const level = Number.parseInt(node.tag.slice(1), 10)
         if (level !== 1) {
           // Extract text content from the heading node
-          let text = ''
-          if (typedNode.children) {
-            text = extractTextFromHeadingChildren(typedNode.children)
-          }
+          const text = extractTextFromHeadingChildren(node.children)
 
           if (text.trim()) {
             headings.push(createHeading(text, level))
@@ -64,35 +73,25 @@ const extractHeadingsFromRichText = (data: SerializedEditorState, locale: Locale
         }
 
         // Recursively traverse children
-        if (typedNode.children && Array.isArray(typedNode.children)) {
-          traverseNodes(typedNode.children)
-        }
+        traverseNodes(node.children)
       }
-      if (node.type === 'block') {
-        const typedNode = node as unknown as {
-          fields: {
-            blockType: string
-          }
-        }
-        switch (typedNode.fields.blockType) {
+      if (isBlockNode(node)) {
+        const { fields } = node
+        switch (fields.blockType) {
           case 'card':
-            const card = typedNode.fields as CardBlock
-            traverseNodes(card.content.root.children)
+            traverseNodes(fields.content.root.children)
             break
           case 'collapsible':
-            const collapsible = typedNode.fields as CollapsibleBlock
-            traverseNodes(collapsible.content.root.children)
+            traverseNodes(fields.content.root.children)
             break
           case 'form':
-            const form = typedNode.fields as FormBlock
-            if (form.enableIntro && form.introContent) {
-              traverseNodes(form.introContent.root.children)
+            if (fields.enableIntro && fields.introContent) {
+              traverseNodes(fields.introContent.root.children)
             }
             break
           case 'fuksi-year':
-            const fuksiYear = typedNode.fields as FuksiYearBlock
-            if (fuksiYear.fuksiGroups) {
-              const groups = fuksiYear.fuksiGroups
+            if (fields.fuksiGroups) {
+              const groups = fields.fuksiGroups
                 .filter((group) => typeof group !== 'number')
                 .toSorted((a, b) => a.name.localeCompare(b.name, 'fi'))
               groups.forEach((group) => {
@@ -100,10 +99,11 @@ const extractHeadingsFromRichText = (data: SerializedEditorState, locale: Locale
               })
             }
             break
-          case 'newsletter':
-            const newsletter = typedNode.fields as NewsletterBlock
-            const newsletterData = newsletter.newsletter
-            if (typeof newsletterData === 'number') return
+          case 'newsletter': {
+            const newsletterData = fields.newsletter
+            if (typeof newsletterData === 'number') {
+              return
+            }
             const newsletterTitle = createHeading(newsletterData.newsletterNumber, 2)
             headings.push(newsletterTitle)
             const newsGroups = groupNewsByType(newsletterData.newsItems || [])
@@ -141,10 +141,10 @@ const extractHeadingsFromRichText = (data: SerializedEditorState, locale: Locale
               .filter((item) => !!item)
             headings.push(...sortedNewsHeadings)
             break
+          }
           case 'two-columns':
-            const block = typedNode.fields as TwoColumnsBlock
-            traverseNodes(block.contentLeft.root.children)
-            traverseNodes(block.contentRight.root.children)
+            traverseNodes(fields.contentLeft.root.children)
+            traverseNodes(fields.contentRight.root.children)
             break
           default:
             break
@@ -179,6 +179,9 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
   const mobileNavRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const getIndexFromId = (id: string) => headings.findIndex((heading) => heading.id === id)
+    const byIndex = (a: IntersectionObserverEntry, b: IntersectionObserverEntry) =>
+      getIndexFromId(a.target.id) - getIndexFromId(b.target.id)
     const mainElements = document.querySelectorAll('h1, #main-navigation')
     const lastMainElement = mainElements.item(mainElements.length - 1)
 
@@ -197,9 +200,11 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
           return map
         }, headingElementsRef.current)
 
-        const visibleHeadings: IntersectionObserverEntry[] = []
+        const visibleHeadings: Array<IntersectionObserverEntry> = []
         Object.values(headingElementsRef.current).forEach((headingElement) => {
-          if (headingElement.isIntersecting) visibleHeadings.push(headingElement)
+          if (headingElement.isIntersecting) {
+            visibleHeadings.push(headingElement)
+          }
         })
 
         if (visibleHeadings.length === 0 && mainHeadingRef.current?.isIntersecting) {
@@ -211,10 +216,6 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
           setActiveId(visibleHeadings[0].target.id)
           return
         }
-
-        const getIndexFromId = (id: string) => headings.findIndex((heading) => heading.id === id)
-        const byIndex = (a: IntersectionObserverEntry, b: IntersectionObserverEntry) =>
-          getIndexFromId(a.target.id) - getIndexFromId(b.target.id)
 
         if (visibleHeadings.length > 1) {
           const sortedVisibleHeadings = visibleHeadings.toSorted(byIndex)
@@ -242,9 +243,11 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
 
   // Close drawer on outside click
   useEffect(() => {
-    if (!isDrawerOpen) return
+    if (!isDrawerOpen) {
+      return undefined
+    }
     function handleClickOutside(event: MouseEvent) {
-      if (mobileNavRef.current && !mobileNavRef.current.contains(event.target as Node)) {
+      if (mobileNavRef.current && !event.composedPath().includes(mobileNavRef.current)) {
         setIsDrawerOpen(false)
       }
     }
@@ -257,7 +260,9 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
   const activeHeading = headings.find((h) => h.id === activeId)
 
   // If table of contents is not shown, return a div with a width of 20%
-  if (!show) return <div className="lg:w-[20%]" />
+  if (!show) {
+    return <div className="lg:w-[20%]" />
+  }
 
   return (
     <>
@@ -268,6 +273,7 @@ export const TableOfContents = ({ show, richText }: TableOfContentsProps) => {
         {activeHeading && (
           <div className="flex items-center justify-between">
             <button
+              type="button"
               className="w-full cursor-pointer rounded-md px-6 py-4"
               onClick={() => setIsDrawerOpen(!isDrawerOpen)}
               aria-label={t('tableOfContents.toggle')}

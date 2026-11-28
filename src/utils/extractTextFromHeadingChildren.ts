@@ -1,13 +1,8 @@
-import { SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical'
+import type { SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical'
 
-export const extractTextFromHeadingChildren = (children: SerializedLexicalNode[]): string => {
-  let text = ''
-  for (const child of children) {
-    const typedChild = child as unknown as { type: string; text: string }
-
-    if (typedChild.type === 'text') {
-      text += typedChild.text || ''
-    }
-  }
-  return text
-}
+export const extractTextFromHeadingChildren = (children: Array<SerializedLexicalNode>): string =>
+  children
+    .map((child) =>
+      child.type === 'text' && 'text' in child && typeof child.text === 'string' ? child.text : ''
+    )
+    .join('')

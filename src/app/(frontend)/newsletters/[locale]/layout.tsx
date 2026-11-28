@@ -1,4 +1,4 @@
-import { locale } from 'next/root-params'
+import { getRootLocale } from '@/utils/getRootLocale'
 import { NextIntlClientProvider } from 'next-intl'
 
 import { routing } from '@/i18n/routing'
@@ -10,7 +10,7 @@ export const generateStaticParams = () => {
 export default async function NewslettersLayout({
   children
 }: LayoutProps<'/newsletters/[locale]'>) {
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
 
   return (
     <html lang={curLocale}>

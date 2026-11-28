@@ -41,7 +41,9 @@ export const Newsletter = ({ block, locale }: NewsletterBlockProps) => {
                   {group.type}
                 </h3>
                 {group.items.map((newsItem) => {
-                  if (!newsItem || typeof newsItem !== 'object') return null
+                  if (!newsItem || typeof newsItem !== 'object') {
+                    return null
+                  }
                   return (
                     <div key={newsItem.id} className="space-y-4">
                       <h4 id={slugify(newsItem.title)} className="text-xl font-semibold">
@@ -72,7 +74,9 @@ export const Newsletter = ({ block, locale }: NewsletterBlockProps) => {
                     {getSectionHeading(group.type, 'thisWeek', locale)}
                   </h3>
                   {thisWeek.map((newsItem) => {
-                    if (!newsItem || typeof newsItem !== 'object') return null
+                    if (!newsItem || typeof newsItem !== 'object') {
+                      return null
+                    }
                     return (
                       <div key={newsItem.id} className="space-y-4">
                         <h4 id={slugify(newsItem.title)} className="text-xl font-semibold">
@@ -96,7 +100,9 @@ export const Newsletter = ({ block, locale }: NewsletterBlockProps) => {
                     {getSectionHeading(group.type, 'followingWeeks', locale)}
                   </h3>
                   {followingWeeks.map((newsItem) => {
-                    if (!newsItem || typeof newsItem !== 'object') return null
+                    if (!newsItem || typeof newsItem !== 'object') {
+                      return null
+                    }
                     return (
                       <div key={newsItem.id} className="space-y-4">
                         <h4 id={slugify(newsItem.title)} className="text-xl font-semibold">

@@ -4,12 +4,9 @@ import type {
   SerializedInlineBlockNode
 } from '@payloadcms/richtext-lexical'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import {
-  JSXConvertersFunction,
-  LinkJSXConverter,
-  RichText as LexicalRichText
-} from '@payloadcms/richtext-lexical/react'
-import { Locale } from 'next-intl'
+import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { LinkJSXConverter, RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react'
+import type { Locale } from 'next-intl'
 
 import { Card } from '@/blocks/Card/Component'
 import { Collapsible } from '@/blocks/Collapsible/Component'

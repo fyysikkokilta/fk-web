@@ -1,14 +1,15 @@
 'use client'
 
 import { SelectInput, useField } from '@payloadcms/ui'
-import { IconName } from 'lucide-react/dynamic'
+import type { IconName } from 'lucide-react/dynamic'
 import { DynamicIcon, dynamicIconImports } from 'lucide-react/dynamic'
-import * as React from 'react'
 
 const icons = Object.keys(dynamicIconImports).map((icon) => ({
   label: icon,
   value: icon
 }))
+
+const isIconName = (name: string): name is IconName => Object.hasOwn(dynamicIconImports, name)
 
 const IconPicker = ({
   field: { label, required, hasMany },
@@ -17,7 +18,7 @@ const IconPicker = ({
   field: { label: string; required?: boolean; hasMany?: boolean }
   path: string
 }) => {
-  const { value, setValue } = useField<string>({ path })
+  const { value, setValue } = useField<string | Array<string>>({ path })
 
   return (
     <SelectInput
@@ -37,11 +38,12 @@ const IconPicker = ({
           </span>
           <div>
             {'Icon preview: '}
-            {value && Array.isArray(value) ? (
-              value.map((v) => <DynamicIcon key={v} name={v as IconName} size={24} />)
-            ) : (
-              <DynamicIcon name={value as IconName} size={24} />
-            )}
+            {[value ?? []]
+              .flat()
+              .filter(isIconName)
+              .map((icon) => (
+                <DynamicIcon key={icon} name={icon} size={24} />
+              ))}
           </div>
         </div>
       }

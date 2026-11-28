@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
-import { LandingPage } from '@/payload-types'
+import type { LandingPage } from '@/payload-types'
 
 interface FrontPageSlideshowProps {
   page: LandingPage
@@ -15,7 +15,7 @@ export function FrontPageSlideshow({ page }: FrontPageSlideshowProps) {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % (page.bannerImages?.length || 1))
-    }, 10000) // Change slide every 10 seconds
+    }, 10_000) // Change slide every 10 seconds
 
     return () => clearInterval(timer)
   }, [page.bannerImages?.length])

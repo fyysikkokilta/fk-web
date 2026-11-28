@@ -37,6 +37,7 @@ export const EmbedVideo = ({ block }: EmbedVideoProps) => {
         // oxlint-disable-next-line react/iframe-missing-sandbox
         <iframe
           src={embedUrl}
+          title={block.videoUrl}
           className="absolute inset-0 h-full w-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
