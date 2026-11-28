@@ -21,7 +21,8 @@ import type { PlaintextConverters } from '@payloadcms/richtext-lexical/plaintext
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { hasLocale } from 'next-intl'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { PayloadRequest } from 'payload'
 import { buildConfig } from 'payload'
 import { OAuth2Plugin } from 'payload-oauth2'
@@ -77,7 +78,8 @@ import { enableOAuth } from './utils/enableOAuth'
 import { prop } from './utils/prop'
 import { textState } from './utils/textState'
 
-const __dirname = import.meta.dirname
+// oxlint-disable-next-line unicorn/prefer-import-meta-properties -- import.meta.dirname is undefined in the Next.js production bundle
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 const isCI = process.env.IS_CI === 'true'
 
