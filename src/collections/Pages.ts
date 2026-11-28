@@ -1,18 +1,23 @@
-import type { CollectionConfig, FieldHook, FieldHookArgs } from 'payload'
+import type { CollectionConfig, FieldHook } from 'payload'
 
 import { publishedAndVisibleOrSignedIn } from '@/access/published-and-visible-or-signed-in'
 import { env } from '@/env'
 import { revalidateCollection } from '@/hooks/revalidateCollection'
 import { revalidateDeletedCollection } from '@/hooks/revalidateDeletedCollection'
+import type { Page } from '@/payload-types'
 import { slugify } from '@/utils/slugify'
 
 import { signedIn } from '../access/signed-in'
 
-const formatPath: FieldHook = async ({ value, data, req: { payload } }: FieldHookArgs) => {
-  const title = data?.title as string
+const formatPath: FieldHook<Page, string | null | undefined> = ({
+  value,
+  data,
+  req: { payload }
+}) => {
+  const title = data?.title
   if (!title || !payload.config?.localization) {
     payload.logger.error('No title found for page')
-    return
+    return undefined
   }
 
   // If there's no value, generate from title
@@ -22,11 +27,7 @@ const formatPath: FieldHook = async ({ value, data, req: { payload } }: FieldHoo
   }
 
   // Clean up the value
-  if (value) {
-    return value.toLowerCase().replace(/^\/+|\/+$/g, '')
-  }
-
-  return value
+  return value.toLowerCase().replaceAll(/^\/+|\/+$/g, '')
 }
 
 export const Pages: CollectionConfig = {
@@ -41,7 +42,9 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'path', 'hidden'],
     listSearchableFields: ['title', 'path'],
     preview: (doc, { req }) => {
-      if (!doc?.path) return null
+      if (typeof doc?.path !== 'string' || !doc.path) {
+        return null
+      }
       const baseUrl = env.NEXT_PUBLIC_SERVER_URL
       const locale = typeof req.query?.locale === 'string' ? req.query.locale : req.locale || 'fi'
       return `${baseUrl}/api/draft?slug=/${locale}/${doc.path}`

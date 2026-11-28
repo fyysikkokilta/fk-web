@@ -1,30 +1,33 @@
 import { revalidatePath } from 'next/cache'
-import { PayloadHandler, PayloadRequest } from 'payload'
+import type { PayloadHandler, PayloadRequest } from 'payload'
+import { z } from 'zod'
 
 import { signedIn } from '@/access/signed-in'
-import { Official, OfficialRole } from '@/payload-types'
+import type { Official, OfficialRole } from '@/payload-types'
 import { getNameSlugs } from '@/utils/getNameSlugs'
+
+const bodySchema = z.object({
+  divisions: z.array(
+    z.object({
+      name: z.string(),
+      nameEn: z.string(),
+      officialRoles: z.array(
+        z.object({ name: z.string(), nameEn: z.string(), officials: z.array(z.string()) })
+      )
+    })
+  )
+})
 
 export const officialImportController: PayloadHandler = async (req: PayloadRequest) => {
   if (!signedIn({ req })) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = req.json ? await req.json() : undefined
-  if (!body) {
+  const body = bodySchema.safeParse(req.json ? await req.json() : undefined)
+  if (!body.success) {
     return Response.json({ error: 'Invalid request body' }, { status: 400 })
   }
-  const { divisions } = body as {
-    divisions: {
-      name: string
-      nameEn: string
-      officialRoles: {
-        name: string
-        nameEn: string
-        officials: string[]
-      }[]
-    }[]
-  }
+  const { divisions } = body.data
 
   // Don't revalidate on each mutation
   req.context.skipRevalidate = true
@@ -101,9 +104,9 @@ export const officialImportController: PayloadHandler = async (req: PayloadReque
 
       const photo = photoResult.docs[0]
 
-      if (existingOfficialsMap.has(officialName)) {
+      const existingOfficial = existingOfficialsMap.get(officialName)
+      if (existingOfficial) {
         // Update existing official with new photo
-        const existingOfficial = existingOfficialsMap.get(officialName)!
         const updatedOfficial = await req.payload.update({
           collection: 'officials',
           id: existingOfficial.id,
@@ -288,7 +291,9 @@ export const officialImportController: PayloadHandler = async (req: PayloadReque
     return Response.json({ message: 'Divisions and official roles updated' }, { status: 200 })
   } catch (error) {
     return Response.json(
-      { error: `Failed to update divisions and official roles: ${error}` },
+      {
+        error: `Failed to update divisions and official roles: ${error instanceof Error ? error.message : String(error)}`
+      },
       { status: 500 }
     )
   }

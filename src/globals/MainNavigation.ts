@@ -4,7 +4,7 @@ import { signedIn } from '@/access/signed-in'
 import { env } from '@/env'
 import { revalidateGlobal } from '@/hooks/revalidateGlobal'
 
-const fields: Field[] = [
+const fields: Array<Field> = [
   {
     name: 'label',
     type: 'text',
@@ -78,7 +78,9 @@ const fields: Field[] = [
       description: 'The URL of the external link. Remember to provide all locales.'
     },
     validate: (value: string | null | undefined) => {
-      if (!value) return 'URL is required'
+      if (!value) {
+        return 'URL is required'
+      }
       const regex = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([^\s]*)\/?$/
       if (!regex.test(value)) {
         return 'URL is invalid'
@@ -144,7 +146,7 @@ export const MainNavigation: GlobalConfig = {
                   return siblingData.type === 'menu'
                 }
               },
-              fields: fields
+              fields
             }
           ]
         }

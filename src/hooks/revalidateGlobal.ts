@@ -3,6 +3,7 @@ import { after } from 'next/server'
 import type { GlobalAfterChangeHook, GlobalSlug } from 'payload'
 
 import { routing } from '@/i18n/routing'
+import { prop } from '@/utils/prop'
 
 // To revalidate only a specific page, the exact path needs to be provided.
 // The path shouldn't contain the route groups or any dynamic segments.
@@ -24,8 +25,7 @@ export const revalidateGlobal = (globalSlug: GlobalSlug): GlobalAfterChangeHook 
     // Don't revalidate for draft-only saves (autosave). The public site is
     // unchanged until the document is published, so revalidating here just
     // causes unnecessary cache churn and memory pressure.
-    const docWithStatus = doc as unknown as { _status?: string }
-    if (docWithStatus._status === 'draft') {
+    if (prop(doc, '_status') === 'draft') {
       return
     }
 

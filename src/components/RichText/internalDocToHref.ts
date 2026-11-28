@@ -1,7 +1,7 @@
-import { SerializedLinkNode } from '@payloadcms/richtext-lexical'
-import { Locale } from 'next-intl'
+import type { SerializedLinkNode } from '@payloadcms/richtext-lexical'
+import type { Locale } from 'next-intl'
 
-import { Page } from '@/payload-types'
+import { prop } from '@/utils/prop'
 
 export const internalDocToHref = (
   { linkNode }: { linkNode: SerializedLinkNode },
@@ -12,18 +12,10 @@ export const internalDocToHref = (
     throw new Error('Expected value to be an object')
   }
 
-  switch (doc.relationTo) {
-    case 'pages':
-      const page = doc.value as unknown as Page
-      return `/${locale}/${page.path}`
-    default:
-      const url = doc.value as unknown as { url?: string; path?: string }
-      if (url.url) {
-        return url.url
-      }
-      if (url.path) {
-        return `/${locale}/${url.path}`
-      }
-      return ''
+  const url = prop(doc.value, 'url')
+  if (doc.relationTo !== 'pages' && typeof url === 'string' && url) {
+    return url
   }
+  const path = prop(doc.value, 'path')
+  return typeof path === 'string' && path ? `/${locale}/${path}` : ''
 }

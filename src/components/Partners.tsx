@@ -1,7 +1,8 @@
 import Image from 'next/image'
 
 import { Link } from '@/i18n/navigation'
-import type { Media, PartnerSection } from '@/payload-types'
+import type { PartnerSection } from '@/payload-types'
+import { populated } from '@/utils/populated'
 
 interface PartnersProps {
   partnerData: PartnerSection
@@ -22,8 +23,8 @@ export const Partners = ({ partnerData }: PartnersProps) => {
               className="group relative h-[100px] w-full max-w-[200px]"
             >
               <Image
-                src={(logo as Media).url || ''}
-                alt={(logo as Media).alt || name}
+                src={populated(logo)?.url || ''}
+                alt={populated(logo)?.alt || name}
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"

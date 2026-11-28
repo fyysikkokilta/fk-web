@@ -1,8 +1,8 @@
-import { Locale } from 'next-intl'
+import type { Locale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { SocialIcon } from 'react-social-icons'
 
-import { Footer as FooterType } from '@/payload-types'
+import type { Footer as FooterType } from '@/payload-types'
 
 import { RichText } from './RichText/BlockRichText'
 
@@ -34,7 +34,7 @@ export const Footer = async ({ footer, locale }: FooterProps) => {
             ))}
           </div>
           <div className="text-fk-white text-md mt-8">
-            {/* oxlint-disable-next-line react/purity -- server component, renders once per request */}
+            {}
             {t('footer.copyright', { year: String(new Date().getFullYear()) })}
           </div>
           <p className="text-fk-gray mt-2 text-sm" aria-hidden="true">

@@ -2,8 +2,10 @@
 
 import { Form } from '@base-ui/react/form'
 import { Loader } from 'lucide-react'
-import { Locale, useTranslations } from 'next-intl'
+import type { Locale } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
+import { z } from 'zod'
 
 import { RichText } from '@/components/RichText/BlockRichText'
 import { useRouter } from '@/i18n/navigation'
@@ -18,6 +20,11 @@ import { Radio } from './Radio'
 import { Select } from './Select'
 import { Text } from './Text'
 import { Textarea } from './Textarea'
+
+const errorResponseSchema = z.object({
+  errors: z.array(z.object({ message: z.string().optional() })).optional(),
+  status: z.string().optional()
+})
 
 interface FormBlockProps {
   block: FormBlockType
@@ -44,14 +51,9 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
     setError(undefined)
 
     const formData = new FormData(event.currentTarget)
-    const data: Record<string, unknown> = {}
-
-    for (const [name, value] of formData.entries()) {
-      data[name] = value
-    }
-
-    const dataToSend = Object.entries(data).map(([name, value]) => ({
-      field: name,
+    // The Map keeps only the last value of a repeated field name
+    const dataToSend = Array.from(new Map(formData.entries()), ([field, value]) => ({
+      field,
       value
     }))
 
@@ -71,14 +73,14 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
         })
       })
 
-      const res = await req.json()
+      const res = errorResponseSchema.safeParse(await req.json())
       clearTimeout(loadingTimerID)
 
       if (req.status >= 400) {
         setIsLoading(false)
         setError({
-          message: res.errors?.[0]?.message || t('form.error'),
-          status: res.status
+          message: res.data?.errors?.[0]?.message || t('form.error'),
+          status: res.data?.status
         })
         return
       }
@@ -89,8 +91,8 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
       if (confirmationType === 'redirect' && redirect?.url) {
         router.push(redirect.url)
       }
-    } catch (err) {
-      console.warn(err)
+    } catch (error_) {
+      console.warn(error_)
       clearTimeout(loadingTimerID)
       setIsLoading(false)
       setError({
@@ -120,15 +122,14 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
         </div>
       )}
       {isLoading && !hasSubmitted && (
-        <div
+        <output
           id="loading-status"
           className="bg-fk-blue-light text-fk-black mb-6 flex items-center justify-center rounded-md p-4"
-          role="status"
           aria-live="polite"
         >
           <Loader className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
           <span>{t('form.loading')}</span>
-        </div>
+        </output>
       )}
       {error && (
         <div className="bg-fk-red-light text-fk-white mb-6 rounded-md p-4" role="alert">
@@ -138,7 +139,7 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
       {!hasSubmitted && (
         <Form
           id={formID.toString()}
-          onSubmit={onSubmit}
+          onSubmit={(event) => void onSubmit(event)}
           className="space-y-6"
           aria-label={form.title}
         >
@@ -164,7 +165,7 @@ export const FormBlock = ({ block, locale }: FormBlockProps) => {
                 case 'textarea':
                   return <Textarea key={field.id ?? index} {...field} />
                 default:
-                  throw field satisfies never
+                  throw new Error('Unknown form field', { cause: field satisfies never })
               }
             })}
           </div>

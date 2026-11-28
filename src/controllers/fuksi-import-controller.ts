@@ -1,25 +1,25 @@
 import { revalidatePath } from 'next/cache'
-import { PayloadHandler, PayloadRequest } from 'payload'
+import type { PayloadHandler, PayloadRequest } from 'payload'
+import { z } from 'zod'
 
 import { signedIn } from '@/access/signed-in'
 import { getNameSlugs } from '@/utils/getNameSlugs'
+
+const bodySchema = z.object({
+  year: z.number(),
+  groups: z.array(z.object({ name: z.string(), fuksis: z.array(z.string()) }))
+})
 
 export const fuksiImportController: PayloadHandler = async (req: PayloadRequest) => {
   if (!signedIn({ req })) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = req.json ? await req.json() : undefined
-  if (!body) {
+  const body = bodySchema.safeParse(req.json ? await req.json() : undefined)
+  if (!body.success) {
     return Response.json({ error: 'Invalid request body' }, { status: 400 })
   }
-  const { year, groups } = body as {
-    year: number
-    groups: {
-      name: string
-      fuksis: string[]
-    }[]
-  }
+  const { year, groups } = body.data
 
   // Don't revalidate on each mutation
   req.context.skipRevalidate = true
@@ -90,7 +90,9 @@ export const fuksiImportController: PayloadHandler = async (req: PayloadRequest)
     return Response.json({ message: 'Fuksi years, groups and fuksis created' }, { status: 200 })
   } catch (error) {
     return Response.json(
-      { error: `Failed to create fuksi years, groups and fuksis: ${error}` },
+      {
+        error: `Failed to create fuksi years, groups and fuksis: ${error instanceof Error ? error.message : String(error)}`
+      },
       { status: 500 }
     )
   }

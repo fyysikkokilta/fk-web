@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { prop } from '@/utils/prop'
+
 export const FuksiYearBlock: Block = {
   slug: 'fuksi-year',
   interfaceName: 'FuksiYearBlock',
@@ -17,11 +19,10 @@ export const FuksiYearBlock: Block = {
       type: 'relationship',
       relationTo: 'fuksi-groups',
       hasMany: true,
-      filterOptions: ({ blockData }) => ({
-        year: {
-          equals: blockData?.year
-        }
-      }),
+      filterOptions: ({ blockData }) => {
+        const year = prop(blockData, 'year')
+        return { year: { equals: typeof year === 'number' ? year : undefined } }
+      },
       admin: {
         description: 'Select the fuksi groups to display'
       }

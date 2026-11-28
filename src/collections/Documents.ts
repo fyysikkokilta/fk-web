@@ -1,5 +1,5 @@
 import { compress } from 'compress-pdf'
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { signedIn } from '@/access/signed-in'
 import { revalidateCollection } from '@/hooks/revalidateCollection'

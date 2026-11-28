@@ -3,7 +3,8 @@ import { after } from 'next/server'
 import type { CollectionAfterChangeHook, CollectionSlug, TypeWithID } from 'payload'
 
 import { routing } from '@/i18n/routing'
-import { Page } from '@/payload-types'
+import { localizedValues } from '@/utils/localizedValues'
+import { prop } from '@/utils/prop'
 
 // To revalidate only a specific page, the exact path needs to be provided.
 // The path shouldn't contain the route groups or any dynamic segments.
@@ -27,37 +28,32 @@ export const revalidateCollection = <T extends TypeWithID>(
     // Don't revalidate for draft-only saves (autosave). The public site is
     // unchanged until the document is published, so revalidating here just
     // causes unnecessary cache churn and memory pressure.
-    const docWithStatus = doc as unknown as { _status?: string }
-    if (docWithStatus._status === 'draft') {
+    if (prop(doc, '_status') === 'draft') {
       return
     }
 
     const isPage = collectionSlug === 'pages'
 
     if (isPage) {
-      const page = doc as unknown as Page
-      let paths: string[] = []
+      let paths: Array<string> = []
 
       if (operation === 'create') {
         // If the page is created now, we only have one locale created here
         // so we can just use the path from the doc.
-        paths = routing.locales.map((locale) => `/${locale}/${page.path}`)
+        paths = routing.locales.map((locale) => `/${locale}/${String(prop(doc, 'path'))}`)
       } else {
         // Get the page with all locales
         // This is needed to construct all paths for all locales.
         const pageWithAllLocales = await payload.findByID({
           collection: 'pages',
-          id: page.id,
+          id: doc.id,
           depth: 0,
           locale: 'all'
         })
-        const localizedPaths = pageWithAllLocales.path as unknown as Record<string, string>
-        const pathValues = Object.values(localizedPaths)
-        paths = routing.locales
-          .map((locale) => {
-            return pathValues.map((path) => `/${locale}/${path}`)
-          })
-          .flat()
+        const pathValues = Object.values(localizedValues(pageWithAllLocales.path))
+        paths = routing.locales.flatMap((locale) => {
+          return pathValues.map((path) => `/${locale}/${path}`)
+        })
       }
 
       payload.logger.info(`[Page changed] Revalidating page at paths: ${paths.join(', ')}`)
@@ -88,18 +84,6 @@ export const revalidateCollection = <T extends TypeWithID>(
 
         if (collectionSlug === 'redirects') {
           revalidateTag('redirects', 'max')
-        }
-      })
-    }
-
-    const collectionSpecificRevalidation: CollectionSlug[] = []
-
-    if (collectionSpecificRevalidation.includes(collectionSlug)) {
-      payload.logger.info(`[Collection changed] Revalidating ${collectionSlug}`)
-
-      after(async () => {
-        // Collection specific revalidation.
-        switch (collectionSlug) {
         }
       })
     }

@@ -1,4 +1,4 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { admin } from '@/access/admin'
 import { officialImportController } from '@/controllers/official-import-controller'

@@ -2,7 +2,7 @@
 import Link from 'next/link'
 // eslint-disable-next-line no-restricted-imports
 import { redirect } from 'next/navigation'
-import { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'payload'
 
 import { ImportForms } from './ImportForms'
 

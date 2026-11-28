@@ -1,9 +1,9 @@
 export const importOfficials = async (
-  divisions: {
+  divisions: Array<{
     name: string
     nameEn: string
-    officialRoles: { name: string; nameEn: string; officials: string[] }[]
-  }[]
+    officialRoles: Array<{ name: string; nameEn: string; officials: Array<string> }>
+  }>
 ) =>
   await fetch('/api/officials/import', {
     method: 'POST',
@@ -15,10 +15,10 @@ export const importOfficials = async (
 
 export const importFuksiYear = async (
   year: number,
-  groups: {
+  groups: Array<{
     name: string
-    fuksis: string[]
-  }[]
+    fuksis: Array<string>
+  }>
 ) =>
   await fetch('/api/fuksis/import', {
     method: 'POST',
@@ -43,7 +43,7 @@ export const parseOfficialCSV = (csvText: string) => {
     {
       name: string
       nameEn: string
-      officialRoles: { name: string; nameEn: string; officials: string[] }[]
+      officialRoles: Array<{ name: string; nameEn: string; officials: Array<string> }>
     }
   >()
 
@@ -101,7 +101,7 @@ export const parseOfficialCSV = (csvText: string) => {
     const divisionNameEn = columns[1]
     const roleNameFi = columns[2]
     const roleNameEn = columns[3]
-    const officials = columns.slice(4).filter((official) => official)
+    const officials = columns.slice(4).filter(Boolean)
 
     // Validate that at least one official is provided
     if (officials.length === 0) {
@@ -157,7 +157,7 @@ export const parseFuksiCSV = (csvText: string) => {
     return { success: false as const, error: 'No data found in CSV file' }
   }
 
-  const groups: { name: string; fuksis: string[] }[] = []
+  const groups: Array<{ name: string; fuksis: Array<string> }> = []
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex]
@@ -186,7 +186,7 @@ export const parseFuksiCSV = (csvText: string) => {
     }
 
     const groupName = columns[0]
-    const fuksis = columns.slice(1).filter((fuksi) => fuksi)
+    const fuksis = columns.slice(1).filter(Boolean)
 
     // Validate that at least one fuksi is provided
     if (fuksis.length === 0) {

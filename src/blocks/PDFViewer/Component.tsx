@@ -17,10 +17,14 @@ export const PDFViewer = ({ block }: PDFViewerProps) => {
 
   const getUrlAndTitle = () => {
     const documents = block.type === 'internal' ? block.documents : block.externalDocuments
-    if (!documents?.length) return null
+    if (!documents?.length) {
+      return null
+    }
 
     const selectedDoc = documents[selectedIndex]
-    if (!selectedDoc || typeof selectedDoc === 'number') return null
+    if (!selectedDoc || typeof selectedDoc === 'number') {
+      return null
+    }
 
     return {
       url: selectedDoc.url || '',

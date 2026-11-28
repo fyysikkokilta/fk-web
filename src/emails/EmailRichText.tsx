@@ -5,17 +5,13 @@ import type {
   SerializedUploadNode
 } from '@payloadcms/richtext-lexical'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import {
-  JSXConverter,
-  JSXConvertersFunction,
-  LinkJSXConverter,
-  RichText as LexicalRichText
-} from '@payloadcms/richtext-lexical/react'
+import type { JSXConverter, JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { LinkJSXConverter, RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react'
 import { Img, Link } from 'react-email'
-import { Locale } from 'next-intl'
+import type { Locale } from 'next-intl'
 
 import { env } from '@/env'
-import { Page } from '@/payload-types'
+import { prop } from '@/utils/prop'
 
 interface RichTextProps {
   data: SerializedEditorState
@@ -30,20 +26,12 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }, local
 
   const serverUrl = env.NEXT_PUBLIC_SERVER_URL
 
-  switch (doc.relationTo) {
-    case 'pages':
-      const page = doc.value as unknown as Page
-      return `${serverUrl}/${locale}/${page.path}`
-    default:
-      const url = doc.value as unknown as { url?: string; path?: string }
-      if (url.url) {
-        return url.url
-      }
-      if (url.path) {
-        return `${serverUrl}/${locale}/${url.path}`
-      }
-      return ''
+  const url = prop(doc.value, 'url')
+  if (doc.relationTo !== 'pages' && typeof url === 'string' && url) {
+    return url
   }
+  const path = prop(doc.value, 'path')
+  return typeof path === 'string' && path ? `${serverUrl}/${locale}/${path}` : ''
 }
 
 const renderCustomLinkComponent: (locale: Locale) => JSXConverter<SerializedLinkNode> =

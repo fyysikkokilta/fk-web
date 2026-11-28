@@ -1,6 +1,6 @@
-import { Locale } from 'next-intl'
+import type { Locale } from 'next-intl'
 
-import { LandingPage } from '@/payload-types'
+import type { LandingPage } from '@/payload-types'
 
 import { RichText } from './RichText/BlockRichText'
 

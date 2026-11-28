@@ -1,6 +1,6 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { locale } from 'next/root-params'
+import { getRootLocale } from '@/utils/getRootLocale'
 import { Suspense } from 'react'
 
 import { DraftModeBanner } from '@/components/DraftModeBanner'
@@ -17,7 +17,7 @@ import { getPartners } from '@/lib/getPartners'
 import { isDraftMode } from '@/utils/draftMode'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
   const page = await getLandingPage(curLocale)
 
   const images = page?.bannerImages
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LandingPage() {
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
 
   const isDraft = await isDraftMode()
   const landingPage = await getLandingPage(curLocale)

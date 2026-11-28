@@ -2,7 +2,7 @@ import configPromise from '@payload-config'
 import { render } from 'react-email'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { locale } from 'next/root-params'
+import { getRootLocale } from '@/utils/getRootLocale'
 import { getPayload } from 'payload'
 
 import { RefreshRouteOnSave } from '@/components/RefreshRouteOnSave'
@@ -13,7 +13,7 @@ import { getNewsletterSettings } from '@/lib/getNewsletterSettings'
 
 export default async function NewsletterPage({ params }: PageProps<'/newsletters/[locale]/[id]'>) {
   const { id } = await params
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
 
   const payload = await getPayload({
     config: configPromise

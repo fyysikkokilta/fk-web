@@ -11,23 +11,15 @@ interface BlockLinkProps {
   className?: string
 }
 
-const getIcon = (type: LinkType) => {
-  switch (type) {
-    case 'file':
-      return <FileText size={24} />
-    case 'page':
-      return <Folder size={24} />
-  }
-}
+const icons = {
+  file: <FileText size={24} />,
+  page: <Folder size={24} />
+} satisfies Record<LinkType, React.ReactNode>
 
-const getLabel = (type: LinkType) => {
-  switch (type) {
-    case 'file':
-      return 'PDF Document'
-    case 'page':
-      return 'Page'
-  }
-}
+const labels = {
+  file: 'PDF Document',
+  page: 'Page'
+} satisfies Record<LinkType, string>
 
 const getUrl = (document: Document | Page, type: LinkType): string => {
   if (type === 'file' && 'url' in document) {
@@ -49,10 +41,10 @@ export const BlockLink = ({ document, type = 'file', className = '' }: BlockLink
       rel="noopener noreferrer"
       className={`border-fk-gray bg-fk-white hover:bg-fk-gray-lightest flex h-fit w-fit items-center gap-5 rounded-lg border p-4 shadow-sm ${className}`}
     >
-      {getIcon(type)}
+      {icons[type]}
       <div className="flex-1">
         <p className="text-fk-gray font-medium">{document.title}</p>
-        <p className="text-fk-gray-light text-xs">{getLabel(type)}</p>
+        <p className="text-fk-gray-light text-xs">{labels[type]}</p>
       </div>
       <ExternalLink size={24} />
     </Link>

@@ -1,8 +1,9 @@
 import configPromise from '@payload-config'
-import { Locale } from 'next-intl'
-import { getPayload, PayloadRequest } from 'payload'
+import type { Locale } from 'next-intl'
+import type { PayloadRequest } from 'payload'
+import { getPayload } from 'payload'
 
-import { NewsletterSettings } from '@/payload-types'
+import type { NewsletterSettings } from '@/payload-types'
 import { cache } from 'react'
 
 export const getNewsletterSettings = cache(async function getNewsletterSettings(
@@ -27,6 +28,7 @@ export const getNewsletterSettings = cache(async function getNewsletterSettings(
     payload.logger.error(
       `Error fetching newsletter settings: ${error instanceof Error ? error.message : 'Unknown error'}`
     )
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- callers fall back to empty settings when the fetch fails
     return {} as NewsletterSettings
   }
 })

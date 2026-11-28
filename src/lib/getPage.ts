@@ -1,9 +1,11 @@
 import configPromise from '@payload-config'
-import { Locale } from 'next-intl'
-import { getPayload, PayloadRequest } from 'payload'
+import type { Locale } from 'next-intl'
+import type { PayloadRequest, Where } from 'payload'
+import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { isDraftMode } from '../utils/draftMode'
+import { localizedValues } from '../utils/localizedValues'
 
 export const getPage = cache(async function getPage(
   path: string,
@@ -15,6 +17,7 @@ export const getPage = cache(async function getPage(
   })
 
   const isDraft = await isDraftMode()
+  const visibility: Where = isDraft ? {} : { hidden: { equals: false } }
 
   const { docs: pathDocs } = await payload.find({
     collection: 'pages',
@@ -23,7 +26,7 @@ export const getPage = cache(async function getPage(
     },
     where: {
       path: { equals: path },
-      ...(isDraft ? {} : { hidden: { equals: false } })
+      ...visibility
     },
     depth: 0,
     limit: 1,
@@ -36,7 +39,7 @@ export const getPage = cache(async function getPage(
     return { page: null, canonicalPath: null }
   }
 
-  const paths = pathDocs[0].path as unknown as Record<string, string | null>
+  const paths = localizedValues(pathDocs[0].path)
   const canonicalPath = paths[locale] ?? null
   const isPageAvailableForLocale = !!paths[locale]
   const pathToUse = isPageAvailableForLocale ? paths[locale] : paths[locale === 'fi' ? 'en' : 'fi']
@@ -46,7 +49,7 @@ export const getPage = cache(async function getPage(
       collection: 'pages',
       where: {
         path: { equals: pathToUse },
-        ...(isDraft ? {} : { hidden: { equals: false } })
+        ...visibility
       },
       depth: 5,
       limit: 1,

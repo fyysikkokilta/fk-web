@@ -1,5 +1,5 @@
-import { SerializedUploadNode } from '@payloadcms/richtext-lexical'
-import { JSXConverter } from '@payloadcms/richtext-lexical/react'
+import type { SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { JSXConverter } from '@payloadcms/richtext-lexical/react'
 import Image from 'next/image'
 
 import { BlockLink } from '../BlockLink'

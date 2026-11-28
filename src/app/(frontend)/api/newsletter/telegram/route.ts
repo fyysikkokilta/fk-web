@@ -1,6 +1,7 @@
 import configPromise from '@payload-config'
-import { NextRequest, NextResponse } from 'next/server'
-import { Locale } from 'next-intl'
+import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+import { hasLocale } from 'next-intl'
 import { getPayload } from 'payload'
 
 import { env } from '@/env'
@@ -15,10 +16,10 @@ export async function GET(request: NextRequest) {
     })
 
     const searchParams = request.nextUrl.searchParams
-    const locale = (searchParams.get('locale') || 'fi') as Locale
+    const locale = searchParams.get('locale') || 'fi'
     const type = searchParams.get('type') || 'weekly'
 
-    if (!routing.locales.includes(locale as Locale)) {
+    if (!hasLocale(routing.locales, locale)) {
       return NextResponse.json({ message: 'Invalid locale' }, { status: 400 })
     }
 

@@ -7,10 +7,9 @@ This file provides guidance for AI coding agents when working in the fk-web repo
 ```bash
 pnpm dev              # Start dev server
 pnpm build            # Production build
-pnpm lint             # Lint (oxlint)
+pnpm lint             # Lint (oxlint, type-aware, includes type checking; needs `pnpm typegen` on a fresh checkout)
 pnpm format           # Format (oxfmt)
 pnpm format:check     # Check formatting
-pnpm typecheck        # TypeScript check (tsc --noEmit)
 pnpm typegen          # Generate Next.js types
 pnpm generate:types   # Generate Payload types → payload-types.ts
 pnpm generate:importmap  # Generate Payload import map
@@ -61,7 +60,7 @@ src/
 
 - Prettier: single quotes, no semicolons, no trailing commas, 100 char width, LF line endings
 - ESLint with `eslint-plugin-simple-import-sort` — import/export order is enforced as errors
-- Pre-commit hook runs lint-staged (oxlint + oxfmt + tsc)
+- Pre-commit hook runs lint-staged: `oxlint --fix .` (type-aware, includes type checking) on the whole repo and oxfmt on staged files
 
 ### Restricted Imports (ESLint errors)
 

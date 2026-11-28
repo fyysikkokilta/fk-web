@@ -15,7 +15,9 @@ type SyncPageUrlProps = {
  */
 export function SyncPageUrl({ currentSlug, canonicalPath, locale }: SyncPageUrlProps) {
   useEffect(() => {
-    if (!canonicalPath || currentSlug === canonicalPath) return
+    if (!canonicalPath || currentSlug === canonicalPath) {
+      return
+    }
 
     const canonicalUrl = `/${locale}/${canonicalPath}`
     window.history.replaceState(null, '', canonicalUrl)

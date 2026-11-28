@@ -1,6 +1,6 @@
 import '../globals.css'
 
-import { locale } from 'next/root-params'
+import { getRootLocale } from '@/utils/getRootLocale'
 import { NextIntlClientProvider } from 'next-intl'
 import NextTopLoader from 'nextjs-toploader'
 
@@ -23,7 +23,7 @@ export const generateStaticParams = () => {
 }
 
 export default async function RootLayout({ children }: LayoutProps<'/[locale]'>) {
-  const curLocale = await locale()
+  const curLocale = await getRootLocale()
 
   const navigation = await getMainNavigation(curLocale)
   const footer = await getFooter(curLocale)

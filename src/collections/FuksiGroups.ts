@@ -1,8 +1,9 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { admin } from '@/access/admin'
 import { revalidateCollection } from '@/hooks/revalidateCollection'
 import { revalidateDeletedCollection } from '@/hooks/revalidateDeletedCollection'
+import { prop } from '@/utils/prop'
 
 export const FuksiGroups: CollectionConfig = {
   slug: 'fuksi-groups',
@@ -38,11 +39,10 @@ export const FuksiGroups: CollectionConfig = {
       name: 'fuksis',
       type: 'relationship',
       relationTo: 'fuksis',
-      filterOptions: ({ data }) => ({
-        year: {
-          equals: data.year
-        }
-      }),
+      filterOptions: ({ data }) => {
+        const year = prop(data, 'year')
+        return { year: { equals: typeof year === 'number' ? year : undefined } }
+      },
       hasMany: true,
       required: true
     }

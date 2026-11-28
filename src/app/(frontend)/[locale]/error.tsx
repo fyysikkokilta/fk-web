@@ -40,6 +40,7 @@ export default function Error({
         <p className="text-fk-white mb-6 max-w-xl text-base">{t('contactInfo')}</p>
         <div className="flex gap-4">
           <button
+            type="button"
             onClick={() => reset()}
             className="bg-fk-yellow text-fk-black hover:bg-fk-yellow-dark mt-4 inline-block rounded-full px-6 py-3 font-bold shadow transition"
           >

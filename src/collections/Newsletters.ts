@@ -9,6 +9,7 @@ import type {
 import { admin } from '@/access/admin'
 import { publishedOrSignedIn } from '@/access/published-or-signed-in'
 import { env } from '@/env'
+import { prop } from '@/utils/prop'
 import { revalidateCollection } from '@/hooks/revalidateCollection'
 import { revalidateDeletedCollection } from '@/hooks/revalidateDeletedCollection'
 import type { Newsletter as NewsletterType } from '@/payload-types'
@@ -89,7 +90,7 @@ export const Newsletters: CollectionConfig = {
     preview: (doc, { req }) => {
       const baseUrl = env.NEXT_PUBLIC_SERVER_URL
       const locale = typeof req.query?.locale === 'string' ? req.query.locale : req.locale || 'fi'
-      return `${baseUrl}/api/draft?slug=/newsletters/${locale}/${doc.id}`
+      return `${baseUrl}/api/draft?slug=/newsletters/${locale}/${String(doc.id)}`
     },
     group: 'Newsletters',
     description:
@@ -131,10 +132,16 @@ export const Newsletters: CollectionConfig = {
         description: 'Newsletter week number and year in format "1/2025"'
       },
       validate: (value: string | null | undefined) => {
-        if (!value) return 'Newsletter number is required'
+        if (!value) {
+          return 'Newsletter number is required'
+        }
         const [week, year] = value.split('/')
-        if (!week || !year) return 'Week and year are required'
-        if (Number(week) < 1 || Number(week) > 53) return 'Week must be between 1 and 53'
+        if (!week || !year) {
+          return 'Week and year are required'
+        }
+        if (Number(week) < 1 || Number(week) > 53) {
+          return 'Week must be between 1 and 53'
+        }
         return true
       }
     },
@@ -190,12 +197,17 @@ export const Newsletters: CollectionConfig = {
         description:
           'News items to be included in the newsletter. Only future news items are shown based on the newsletter number.'
       },
-      filterOptions: ({ data }) =>
-        !!data.newsletterNumber && {
-          date: {
-            greater_than_equal: parse(data.newsletterNumber, 'I/R', new Date())
+      filterOptions: ({ data }) => {
+        const newsletterNumber = prop(data, 'newsletterNumber')
+        return (
+          typeof newsletterNumber === 'string' &&
+          !!newsletterNumber && {
+            date: {
+              greater_than_equal: parse(newsletterNumber, 'I/R', new Date())
+            }
           }
-        },
+        )
+      },
       required: true,
       minRows: 1
     },

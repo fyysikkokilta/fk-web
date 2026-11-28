@@ -2,11 +2,11 @@ import 'react-big-calendar/lib/css/react-big-calendar.css'
 import './calendar-styles.css'
 
 import { startOfMonth, subMonths } from 'date-fns'
-import { Locale } from 'next-intl'
+import type { Locale } from 'next-intl'
 import { Suspense } from 'react'
 
 import { getCalendarEvents } from '@/lib/getCalendarEvents'
-import { CalendarBlock as CalendarBlockType } from '@/payload-types'
+import type { CalendarBlock as CalendarBlockType } from '@/payload-types'
 
 import { CalendarClient } from './CalendarClient'
 
@@ -18,7 +18,6 @@ interface CalendarProps {
 export const Calendar = async ({ block, locale }: CalendarProps) => {
   const calendars = block?.calendars
   const maxResults = 500
-  // oxlint-disable-next-line react/purity -- server component, renders once per request
   const timeMin = startOfMonth(subMonths(new Date(), 2)).toISOString()
 
   const calendarEvents = await Promise.all(

@@ -16,6 +16,11 @@ export function DraftModeBanner({ isDraft, pageId, hidden = false }: DraftModeBa
   const t = useTranslations()
   const router = useRouter()
 
+  const exitPreview = async () => {
+    await fetch('/api/exit-draft')
+    router.refresh()
+  }
+
   return (
     <>
       {isDraft || hidden ? (
@@ -30,10 +35,7 @@ export function DraftModeBanner({ isDraft, pageId, hidden = false }: DraftModeBa
         collectionSlug="pages"
         id={pageId}
         preview={isDraft}
-        onPreviewExit={async () => {
-          await fetch('/api/exit-draft')
-          router.refresh()
-        }}
+        onPreviewExit={() => void exitPreview()}
         style={{
           top: 'auto'
         }}

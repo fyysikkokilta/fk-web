@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
-import type { FuksiYearBlock as FuksiYearBlockType, Media } from '@/payload-types'
+import type { FuksiYearBlock as FuksiYearBlockType } from '@/payload-types'
+import { populated } from '@/utils/populated'
 
 interface FuksiYearProps {
   block: FuksiYearBlockType
@@ -25,16 +26,18 @@ export const FuksiYear = async ({ block }: FuksiYearProps) => {
               <h2 className="mb-3 text-2xl font-bold">{group.name}</h2>
               <div className="my-6 grid grid-cols-2 gap-12 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                 {group.fuksis.map((fuksi) => {
-                  if (typeof fuksi === 'number') return null
+                  if (typeof fuksi === 'number') {
+                    return null
+                  }
 
                   return (
                     <div key={fuksi.id} className="text-center">
                       <div className="relative mb-4 aspect-2/3">
                         {fuksi.photo ? (
                           <Image
-                            src={(fuksi.photo as Media).url || ''}
-                            alt={(fuksi.photo as Media).alt || fuksi.name || ''}
-                            blurDataURL={(fuksi.photo as Media).blurDataUrl}
+                            src={populated(fuksi.photo)?.url || ''}
+                            alt={populated(fuksi.photo)?.alt || fuksi.name || ''}
+                            blurDataURL={populated(fuksi.photo)?.blurDataUrl}
                             placeholder="blur"
                             fill
                             unoptimized
@@ -43,9 +46,9 @@ export const FuksiYear = async ({ block }: FuksiYearProps) => {
                           />
                         ) : block.defaultImage ? (
                           <Image
-                            src={(block.defaultImage as Media).url || ''}
-                            alt={(block.defaultImage as Media).alt || t('common.defaultImage')}
-                            blurDataURL={(block.defaultImage as Media).blurDataUrl}
+                            src={populated(block.defaultImage)?.url || ''}
+                            alt={populated(block.defaultImage)?.alt || t('common.defaultImage')}
+                            blurDataURL={populated(block.defaultImage)?.blurDataUrl}
                             placeholder="blur"
                             fill
                             unoptimized

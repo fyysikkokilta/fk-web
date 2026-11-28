@@ -4,16 +4,17 @@ const schedulePublishHandler: TaskHandler<'schedulePublish'> = async ({ input, r
   const { type, doc, global } = input
 
   if (doc) {
+    const id = typeof doc.value === 'object' ? doc.value.id : doc.value
     await req.payload.update({
       collection: doc.relationTo,
-      id: typeof doc.value === 'object' ? doc.value.id : doc.value,
+      id,
       data: {
         _status: type === 'publish' ? 'published' : 'draft',
         hidden: type !== 'publish'
       },
       req
     })
-    req.payload.logger.info(`[Job] ${type} page with id ${doc.value} completed`)
+    req.payload.logger.info(`[Job] ${type} page with id ${id} completed`)
   } else if (global) {
     await req.payload.updateGlobal({
       slug: global,

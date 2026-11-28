@@ -27,7 +27,7 @@ import { EmailRichText } from './EmailRichText'
 interface WeeklyNewsEmailProps {
   newsletterNumber: string
   logo: NewsletterSettings['weekly']['logo']
-  newsletters: { titlePrefix: string; newsletter: Newsletter; locale: Locale }[]
+  newsletters: Array<{ titlePrefix: string; newsletter: Newsletter; locale: Locale }>
   footer: NewsletterSettings['weekly']['footer']
   locale: Locale
 }
@@ -143,11 +143,8 @@ const WeeklyNewsEmail = ({
                     )
 
                     const combined = [...thisWeek, ...followingWeeks]
-                      .filter(Boolean)
-                      .toSorted(
-                        (a, b) =>
-                          new Date((a as any).date).getTime() - new Date((b as any).date).getTime()
-                      )
+                      .filter((item) => typeof item === 'object')
+                      .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
                     return (
                       <div key={`${type}-${newsletterLocale}`}>
@@ -156,7 +153,9 @@ const WeeklyNewsEmail = ({
                         {combined.length > 0 && (
                           <ul>
                             {combined.map((item) => {
-                              if (!item || typeof item !== 'object') return null
+                              if (!item || typeof item !== 'object') {
+                                return null
+                              }
 
                               return (
                                 <li key={`${item.id}-toc-${newsletterLocale}`}>
@@ -182,11 +181,15 @@ const WeeklyNewsEmail = ({
                   {Object.values(newsGroups)
                     .flatMap((group) => group.items)
                     .toSorted((a, b) => {
-                      if (typeof a !== 'object' || typeof b !== 'object') return 0
+                      if (typeof a !== 'object' || typeof b !== 'object') {
+                        return 0
+                      }
                       return new Date(a?.date).getTime() - new Date(b?.date).getTime()
                     })
                     .map((newsItem) => {
-                      if (!newsItem || typeof newsItem !== 'object') return null
+                      if (!newsItem || typeof newsItem !== 'object') {
+                        return null
+                      }
 
                       return (
                         <Container key={`${newsItem.id}-${newsletterLocale}`} className="mb-8">

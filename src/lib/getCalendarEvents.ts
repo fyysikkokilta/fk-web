@@ -1,5 +1,22 @@
 import { env } from '@/env'
 import { cache } from 'react'
+import { z } from 'zod'
+
+const eventTimeSchema = z.object({ date: z.string().optional(), dateTime: z.string().optional() })
+
+const eventsSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      htmlLink: z.string(),
+      summary: z.string().optional(),
+      description: z.string().optional(),
+      location: z.string().optional(),
+      start: eventTimeSchema.optional(),
+      end: eventTimeSchema.optional()
+    })
+  )
+})
 
 export const getCalendarEvents = cache(async function getCalendarEvents(
   calendarId: string,
@@ -26,23 +43,7 @@ export const getCalendarEvents = cache(async function getCalendarEvents(
         revalidate: 60 * 60 // 1 hour
       }
     })
-    const data = await response.json()
-
-    return data.items as {
-      id: string
-      htmlLink: string
-      summary: string
-      description: string
-      location: string
-      start: {
-        date: string
-        dateTime: string
-      }
-      end: {
-        date: string
-        dateTime: string
-      }
-    }[]
+    return eventsSchema.parse(await response.json()).items
   } catch (error) {
     console.error(
       `Error fetching calendar events: ${error instanceof Error ? error.message : 'Unknown error'}`

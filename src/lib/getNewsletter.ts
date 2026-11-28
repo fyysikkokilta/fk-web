@@ -1,6 +1,7 @@
 import configPromise from '@payload-config'
-import { Locale } from 'next-intl'
-import { getPayload, PayloadRequest } from 'payload'
+import type { Locale } from 'next-intl'
+import type { PayloadRequest } from 'payload'
+import { getPayload } from 'payload'
 
 import { isDraftMode } from '../utils/draftMode'
 
